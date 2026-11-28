@@ -43,6 +43,7 @@
 #include "gpio_pins.h"
 #include "switch.h"
 #include <ralink_priv.h>
+#include <flash_mtd.h>
 
 extern struct nvram_pair router_defaults[];
 

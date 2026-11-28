@@ -138,7 +138,7 @@ openvpn_create_server_acl(FILE *fp, const char *ccd, unsigned int vnet, unsigned
 {
 	int i, i_max;
 	char *acl_user, *acl_rnet, *acl_rmsk;
-	char acl_user_var[16], acl_rnet_var[16], acl_rmsk_var[16], vpns_ccd[64];
+	char acl_user_var[24], acl_rnet_var[24], acl_rmsk_var[24], vpns_ccd[64];
 
 	snprintf(vpns_ccd, sizeof(vpns_ccd), "%s/%s", SERVER_ROOT_DIR, ccd);
 	mkdir(vpns_ccd, 0755);
@@ -161,7 +161,7 @@ openvpn_create_server_acl(FILE *fp, const char *ccd, unsigned int vnet, unsigned
 			snprintf(ccf, sizeof(ccf), "%s/%s", vpns_ccd, acl_user);
 			fp_ccf = fopen(ccf, "w+");
 			if (fp_ccf) {
-				char acl_addr_var[16];
+				char acl_addr_var[24];
 				struct in_addr pool_in;
 				unsigned int vp_a;
 				

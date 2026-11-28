@@ -1,5 +1,6 @@
 ## [2026-11-29]
 ### Fixed
+- **Core Userland Compiler Warnings (`rc`, `vpn_openvpn`, `https`)**: Include `<flash_mtd.h>` in `user/rc/rc.c` to declare `flash_mtd_read()`; widen `acl_user_var`, `acl_rnet_var`, `acl_rmsk_var`, and `acl_addr_var` from 16 to 24 bytes in `openvpn_create_server_acl()` (`user/rc/vpn_openvpn.c`) to prevent `-Wformat-truncation`; cast `ssl` to `(SSL *)` in `http_ssl_info_cb()` (`user/httpd/https.c`) for OpenSSL 1.1.1 `SSL_set_options()` compatibility.
 - **Switch `ioctl` Negative Error Return (`switch_mtk_esw`, `switch_rtl8367`)**: Save `errno` before `perror()` and return `-(err ? err : EIO)` on `open()` / `ioctl()` failures in `mtk_esw_ioctl()` and `rtl8367_ioctl()` (`user/httpd/switch_mtk_esw.c`, `user/rc/switch_mtk_esw.c`, `user/httpd/switch_rtl8367.c`, `user/rc/switch_rtl8367.c`), matching `< 0` error checks in `get_eth_port_bytes()`, `phy_status_port_bytes()`, `fill_eth_port_status()`, `rstats.c`, and `web_ex.c`, and zero-initialize `port_bytes_t pb` to prevent leaking uninitialized stack data on failure.
 
 ## [2026-11-28]
