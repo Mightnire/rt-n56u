@@ -66,8 +66,10 @@ void reset_wan6_vars(void)
 			memset(&addr6, 0, sizeof(addr6));
 			ipv6_from_string(wan_addr6, &addr6);
 			inet_ntop(AF_INET6, &addr6, addr6s, INET6_ADDRSTRLEN);
-			if (wan_size6 > 0 && wan_size6 < 128)
-				sprintf(addr6s, "%s/%d", addr6s, wan_size6);
+			if (wan_size6 > 0 && wan_size6 < 128) {
+				size_t len = strlen(addr6s);
+				snprintf(addr6s + len, sizeof(addr6s) - len, "/%d", wan_size6);
+			}
 		}
 	}
 
@@ -257,7 +259,10 @@ void start_sit_tunnel(int ipv6_type, char *wan_ifname, char *wan_addr4, char *wa
 		memcpy(&net6, &addr6, sizeof(addr6));
 		ipv6_to_net(&net6, size6);
 		inet_ntop(AF_INET6, &net6, sit_6rd_prefix, INET6_ADDRSTRLEN);
-		sprintf(sit_6rd_prefix, "%s/%d", sit_6rd_prefix, size6);
+		{
+			size_t len = strlen(sit_6rd_prefix);
+			snprintf(sit_6rd_prefix + len, sizeof(sit_6rd_prefix) - len, "/%d", size6);
+		}
 		
 		strcpy(sit_6rd_relay_prefix, "0.0.0.0/0");
 		size4 = get_wan_unit_value_int(0, "6rd_size");
@@ -280,8 +285,10 @@ void start_sit_tunnel(int ipv6_type, char *wan_ifname, char *wan_addr4, char *wa
 
 	/* WAN IPv6 address */
 	inet_ntop(AF_INET6, &addr6, addr6s, INET6_ADDRSTRLEN);
-	if (size6 > 0)
-		sprintf(addr6s, "%s/%d", addr6s, size6);
+	if (size6 > 0) {
+		size_t len = strlen(addr6s);
+		snprintf(addr6s + len, sizeof(addr6s) - len, "/%d", size6);
+	}
 
 	control_if_ipv6_radv(IFNAME_SIT, 0);
 	doSystem("ip link set mtu %d dev %s up", sit_mtu, IFNAME_SIT);
@@ -316,7 +323,10 @@ void start_sit_tunnel(int ipv6_type, char *wan_ifname, char *wan_addr4, char *wa
 		}
 		
 		inet_ntop(AF_INET6, &addr6, addr6s, INET6_ADDRSTRLEN);
-		sprintf(addr6s, "%s/%d", addr6s, 64);
+		{
+			size_t len = strlen(addr6s);
+			snprintf(addr6s + len, sizeof(addr6s) - len, "/%d", 64);
+		}
 		
 		clear_if_addr6(IFNAME_BR);
 		doSystem("ip -6 addr add %s dev %s", addr6s, IFNAME_BR);

@@ -251,14 +251,15 @@ int ipv6_to_ipv4_map(struct in6_addr *addr6, int size6, struct in_addr *addr4, i
 	int m = size6 & 0x1f;
 	int ret = size6 + 32 - size4;
 	u_int32_t addr = 0;
-	u_int32_t mask = 0xffffffffUL << size4;
+	u_int32_t mask;
 
-	if (size6 > 128 || size4 > 32 || ret > 128)
+	if (size6 < 0 || size6 > 128 || size4 < 0 || size4 > 32 || ret > 128)
 		return 0;
 
 	if (size4 == 32)
 		return size6;
 
+	mask = 0xffffffffUL << size4;
 	if (addr4)
 		addr = ntohl(addr4->s_addr) << size4;
 
@@ -284,8 +285,10 @@ int ipv6_compact(const char *str6, char *p_comp6, int allow_prefix)
 		return -1;
 
 	inet_ntop(AF_INET6, &addr6, p_comp6, INET6_ADDRSTRLEN);
-	if (allow_prefix && prefix_len > 0 && prefix_len < 128)
-		sprintf(p_comp6, "%s/%d", p_comp6, prefix_len);
+	if (allow_prefix && prefix_len > 0 && prefix_len < 128) {
+		size_t len = strlen(p_comp6);
+		snprintf(p_comp6 + len, INET6_ADDRSTRLEN - len, "/%d", prefix_len);
+	}
 
 	return 0;
 }

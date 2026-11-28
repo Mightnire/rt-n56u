@@ -142,11 +142,13 @@ int get_folder_list_in_mount_path(const char *const mount_path, int *sh_num, cha
 	*sh_num = atoi(follow_info);
 	*follow_info_end = backup;
 
-	if (*sh_num <= 0)
+	if (*sh_num <= 0) {
+		free(list_info);
 		return 0;
+	}
 
 	// 4. get folder list from the folder list file
-	tmp_folder_list = (char **)malloc(sizeof(char *)*((*sh_num)+1));
+	tmp_folder_list = (char **)calloc((*sh_num)+1, sizeof(char *));
 	if (tmp_folder_list == NULL) {
 		free(list_info);
 		return -1;
@@ -177,7 +179,7 @@ int get_folder_list_in_mount_path(const char *const mount_path, int *sh_num, cha
 		
 		len = strlen(follow_info);
 		tmp_folder_list[i] = (char *)malloc(sizeof(char)*(len+1));
-		if (tmp_folder_list == NULL) {
+		if (tmp_folder_list[i] == NULL) {
 			*follow_info_end = backup;
 			free(list_info);
 			free_2_dimension_list(sh_num, &tmp_folder_list);
@@ -189,6 +191,7 @@ int get_folder_list_in_mount_path(const char *const mount_path, int *sh_num, cha
 		*follow_info_end = backup;
 	}
 
+	free(list_info);
 	if (*sh_num > 0)
 		*folder_list = tmp_folder_list;
 
@@ -868,13 +871,15 @@ int mod_account(const char *const account, const char *const new_account, const 
 	if (account_order == -1)
 		return -1;
 
-	if (!strcmp(new_account, FTP_ANONYMOUS_USER))
-		return -1;
+	if (new_account != NULL) {
+		if (!strcmp(new_account, FTP_ANONYMOUS_USER))
+			return -1;
 
-	// 2. modify nvram value about the new account
-	if (new_account != NULL && strcmp(new_account, account) && strlen(new_account) > 0) {
-		sprintf(nvram_name, "acc_username%d", account_order);
-		nvram_set(nvram_name, new_account);
+		// 2. modify nvram value about the new account
+		if (strcmp(new_account, account) && strlen(new_account) > 0) {
+			sprintf(nvram_name, "acc_username%d", account_order);
+			nvram_set(nvram_name, new_account);
+		}
 	}
 
 	if (new_password != NULL && strlen(new_password) > 0) {
@@ -1171,8 +1176,10 @@ int mod_folder(const char *const mount_path, const char *const folder, const cha
 
 	len = strlen(mount_path)+strlen("/")+strlen(new_folder);
 	new_full_path = (char *)malloc(sizeof(char)*(len+1));
-	if (!new_full_path)
+	if (!new_full_path) {
+		free(full_path);
 		return -1;
+	}
 	sprintf(new_full_path, "%s/%s", mount_path, new_folder);
 	new_full_path[len] = 0;
 

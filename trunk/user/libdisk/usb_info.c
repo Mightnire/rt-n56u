@@ -483,7 +483,7 @@ usb_info_t *get_usb_info(void)
 		if ((ptr = strchr(line, '\n')))
 			*ptr = 0;
 
-		if (skip && (line[0] != 'I' || line[0] != 'E'))
+		if (skip && line[0] != 'C' && line[0] != 'T')
 			continue;
 		else
 			skip = 0;
