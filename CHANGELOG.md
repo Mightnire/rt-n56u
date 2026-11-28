@@ -1,3 +1,7 @@
+## [2026-11-29]
+### Fixed
+- **Switch `ioctl` Negative Error Return (`switch_mtk_esw`, `switch_rtl8367`)**: Save `errno` before `perror()` and return `-(err ? err : EIO)` on `open()` / `ioctl()` failures in `mtk_esw_ioctl()` and `rtl8367_ioctl()` (`user/httpd/switch_mtk_esw.c`, `user/rc/switch_mtk_esw.c`, `user/httpd/switch_rtl8367.c`, `user/rc/switch_rtl8367.c`), matching `< 0` error checks in `get_eth_port_bytes()`, `phy_status_port_bytes()`, `fill_eth_port_status()`, `rstats.c`, and `web_ex.c`, and zero-initialize `port_bytes_t pb` to prevent leaking uninitialized stack data on failure.
+
 ## [2026-11-28]
 ### Added
 - **IPv4 DNS Redirection (`redirect_all_dns`)**: Add configurable IPv4 TCP/UDP port 53 `PREROUTING` redirection via dedicated `dnsredirect` NAT chain (`user/rc/firewall_ex.c`, `rc.h`), targeting packets destined outside `lan_net` so local/LAN DNS servers are unaffected; support comma/space-separated source IPv4/CIDR bypass list (`redirect_dns_bypass`) with strict client-side JS and server-side C validation, NVRAM defaults & upgrade fallbacks (`user/shared/defaults.c`, `user/rc/rc.c`), `EVM_RESTART_FIREWALL` registration (`user/httpd/variables.c`), WAN WebUI controls (`Advanced_WAN_Content.asp`, `help.js`), and translations across all 14 language dictionaries.

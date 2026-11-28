@@ -82,8 +82,9 @@ static int rtl8367_ioctl(unsigned int cmd, unsigned int par, unsigned int *value
 
 	fd = open(RTL8367_DEVPATH, O_RDONLY);
 	if (fd < 0) {
+		int err = errno;
 		perror(RTL8367_DEVPATH);
-		return errno;
+		return -(err ? err : EIO);
 	}
 
 	cmd &= ((1L << RTL8367_IOCTL_CMD_LENGTH_BITS) - 1);
@@ -91,8 +92,9 @@ static int rtl8367_ioctl(unsigned int cmd, unsigned int par, unsigned int *value
 
 	if(ioctl(fd, cmd, value) < 0)
 	{
+		int err = errno;
 		perror("ioctl");
-		retVal = errno;
+		retVal = -(err ? err : EIO);
 	}
 	
 	close(fd);
@@ -102,7 +104,7 @@ static int rtl8367_ioctl(unsigned int cmd, unsigned int par, unsigned int *value
 
 int get_eth_port_bytes(int port_id_uapi, uint64_t *rx, uint64_t *tx)
 {
-	port_bytes_t pb;
+	port_bytes_t pb = {0};
 	int ioctl_result;
 
 	ioctl_result = rtl8367_ioctl(RTL8367_IOCTL_STATUS_BYTES_PORT, port_id_uapi, (unsigned int *)&pb);
