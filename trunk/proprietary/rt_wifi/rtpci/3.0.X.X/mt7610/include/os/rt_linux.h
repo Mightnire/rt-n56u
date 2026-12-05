@@ -1300,6 +1300,8 @@ int rt28xx_packet_xmit(VOID *skb);
 
 int wl_proc_init(void);
 int wl_proc_exit(void);
+int wl_temp_proc_init(void *pAd);
+void wl_temp_proc_exit(void);
 
 #if LINUX_VERSION_CODE <= 0x20402	/* Red Hat 7.1 */
 struct net_device *alloc_netdev(int sizeof_priv, const char *mask, void (*setup)(struct net_device *));

@@ -446,6 +446,10 @@ INT	Show_DriverInfo_Proc(
 	IN	PRTMP_ADAPTER	pAd, 
 	IN	PSTRING			arg);
 
+INT	Show_Temp_Proc(
+	IN	PRTMP_ADAPTER	pAd, 
+	IN	PSTRING			arg);
+
 #ifdef DOT11_N_SUPPORT
 INT	Show_BaTable_Proc(
 	IN	PRTMP_ADAPTER	pAd, 
@@ -1625,6 +1629,7 @@ static struct {
 	{"chtime", 		    	Show_ChannelTimeInfo_Proc},	
 	{"descinfo",			Show_DescInfo_Proc},
 	{"driverinfo", 			Show_DriverInfo_Proc},
+	{"temp",				Show_Temp_Proc},
 	{"devinfo",			show_devinfo_proc},
 	{"sysinfo",			show_sysinfo_proc},
 	{"trinfo",				show_trinfo_proc},
@@ -8535,6 +8540,32 @@ INT Set_AutoChannelSelCheckTime_Proc(
 }
 #endif /* AP_SCAN_SUPPORT */
 
+
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, PSTRING arg)
+{
+	if (RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		printk("Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
+#ifdef RT6352
+	if (IS_RT6352(pAd)) {
+		INT32 temp_c = (19 * (pAd->CurrTemperature - (INT32)pAd->TemperatureRef25C)) / 10 + 25;
+		printk("MT7620 Temperature: %d C (raw=%d, ref25c=%d, valid=%d)\n",
+		       temp_c, pAd->CurrTemperature, (int)pAd->TemperatureRef25C,
+		       pAd->bRef25CVaild ? 1 : 0);
+	} else
+#endif
+#ifdef MT76x2
+	if (IS_MT76x2(pAd)) {
+		printk("MT76x2 Temperature: %d C (raw=%d, ref25c=%d)\n",
+		       pAd->chipCap.current_temp, pAd->chipCap.temp_val & 0x7F,
+		       pAd->chipCap.temp_25_ref);
+	} else
+#endif
+		printk("Temperature: N/A\n");
+
+	return TRUE;
+}
 
 INT Show_DriverInfo_Proc(RTMP_ADAPTER *pAd, PSTRING arg)
 {

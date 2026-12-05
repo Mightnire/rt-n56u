@@ -1868,3 +1868,6 @@ IPConnection_x_DNSRedirect_itemname=Force DNS Redirection?
 IPConnection_x_DNSRedirect_itemdesc=Redirect all outgoing LAN IPv4 DNS queries (TCP/UDP port 53 destined outside the LAN subnet) to the router.
 IPConnection_x_DNSRedirectBypass_itemname=DNS Redirection Bypass IPs:
 IPConnection_x_DNSRedirectBypass_itemdesc=Exempted source IPv4 addresses or CIDR subnets allowed to query external DNS directly (comma or space separated, e.g. 192.168.1.2, 192.168.1.10/32).
+SI_Temp=Chip Temp:
+menu5_8_3=Chip Temperature
+HSTOCK_TEMP=Temp (°C)

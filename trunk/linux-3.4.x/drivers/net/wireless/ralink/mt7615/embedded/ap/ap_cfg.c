@@ -471,6 +471,7 @@ INT Show_Eap_Stats_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 
 INT Show_StaCount_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 static INT show_apcfg_info(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 
 INT Show_RAInfo_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
@@ -2262,6 +2263,7 @@ static struct {
 	{"channelset",				Show_ChannelSet_Proc},
 #endif /* DOT11_N_SUPPORT */
 	{"stat",				Show_Sat_Proc},
+	{"temp",				Show_Temp_Proc},
 #ifdef RTMP_MAC_PCI
 #ifdef DBG_DIAGNOSE
 	{"diag",				Show_Diag_Proc},
@@ -4506,7 +4508,7 @@ INT RTMPAPSetInformation(
 		UCHAR *Buf;
 		struct wifi_dev *wdev = get_wdev_by_ioctl_idx_and_iftype(pAd, pObj->ioctl_if, pObj->ioctl_if_type);
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		mtk_send_offchannel_action_frame(pAd, wdev, (struct action_frm_data *)Buf);
 		os_free_mem(Buf);
@@ -4524,7 +4526,7 @@ INT RTMPAPSetInformation(
 		UCHAR *Buf;
 		struct wifi_dev *wdev = get_wdev_by_ioctl_idx_and_iftype(pAd, pObj->ioctl_if, pObj->ioctl_if_type);
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		mtk_start_roc(pAd, wdev, (struct roc_req *)Buf);
 		os_free_mem(Buf);
@@ -4539,7 +4541,7 @@ INT RTMPAPSetInformation(
 			struct wifi_dev *wdev = get_wdev_by_ioctl_idx_and_iftype(pAd,
 							pObj->ioctl_if, pObj->ioctl_if_type);
 
-			os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+			os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 			Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 			mtk_set_pmk(pAd, wdev, (struct pmk_req *)Buf);
 			os_free_mem(Buf);
@@ -4603,7 +4605,7 @@ INT RTMPAPSetInformation(
 		UCHAR *Buf;
 		struct wnm_command *cmd_data;
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		cmd_data = (struct wnm_command *)Buf;
 
@@ -4652,7 +4654,7 @@ INT RTMPAPSetInformation(
 		MAC_TABLE_ENTRY *pEntry = NULL;
 		struct btm_req_data *req_data;
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		req_data = (struct btm_req_data *)Buf;
 		pEntry = MacTableLookup(pAd, req_data->peer_mac_addr);
@@ -4720,7 +4722,7 @@ INT RTMPAPSetInformation(
 		MAC_TABLE_ENTRY *pEntry;
 		struct wnm_req_data *req_data;
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		req_data = (struct wnm_req_data *)Buf;
 		pEntry = MacTableLookup(pAd, req_data->peer_mac_addr);
@@ -4758,7 +4760,7 @@ INT RTMPAPSetInformation(
 		unsigned int i;
 		UCHAR PoolID = 0;
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		req_data = (struct qosmap_data *)Buf;
 		pEntry = MacTableLookup(pAd, req_data->peer_mac_addr);
@@ -5274,7 +5276,7 @@ INT RTMPAPSetInformation(
 		UINT32 length = 0;
 		UINT32 oui_oitype = 0;
 
-		os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+		os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 		Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 		vie_op_data = (struct vie_op_data_s *)Buf;
 		length = vie_op_data->vie_length;
@@ -10832,6 +10834,23 @@ done:
 }
 #endif /* DBG_DIAGNOSE */
 #endif /* RTMP_MAC_PCI */
+
+
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
+{
+	UINT32 temperature = 0;
+
+	if (!RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_MCU_SEND_IN_BAND_CMD) ||
+	    RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF) ||
+	    (VIRTUAL_IF_NUM(pAd) == 0)) {
+		printk("MT7615 Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
+
+	RTMP_GET_TEMPERATURE(pAd, &temperature);
+	printk("MT7615 Temperature: %d C\n", (INT32)temperature);
+	return TRUE;
+}
 
 
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
@@ -20120,7 +20139,7 @@ VOID RTMPIoctlQueryNaSTAReport( PRTMP_ADAPTER	pAd, RTMP_IOCTL_INPUT_STRUCT	*wrq)
 	if (wrq->u.data.length < MAC_ADDR_LEN) {
 		MTWF_LOG(DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_TRACE, ("Error in %s(), Invalid value \n", __FUNCTION__));
 	}
-	os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+	os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 	copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 	COPY_MAC_ADDR(Addr, Buf);
 	MTWF_LOG(DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_TRACE, ("%s() MAC ADDR %2x:%2x:%2x:%2x:%2x:%2x \n", __FUNCTION__,
@@ -20178,7 +20197,7 @@ INT Steer_Action(PRTMP_ADAPTER pAd, RTMP_IOCTL_INPUT_STRUCT *wrq)
 		MTWF_LOG(DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_TRACE, ("Error in %s(), Invalid value \n", __FUNCTION__));
 		return NDIS_STATUS_INVALID_DATA;
 	}
-	os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+	os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 	Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 	pSteerActionType = (PSTEER_ACTION_TYPE)Buf;
 
@@ -20325,7 +20344,7 @@ INT Store_Btm_Action_Frame_Request(PRTMP_ADAPTER pAd, RTMP_IOCTL_INPUT_STRUCT *w
 		MTWF_LOG(DBG_CAT_CFG, DBG_SUBCAT_ALL, DBG_LVL_ERROR,("Error in %s(), Invalid value \n", __FUNCTION__));
 		return NDIS_STATUS_INVALID_DATA;
 	}
-	os_alloc_mem(Buf, (UCHAR **)&Buf, wrq->u.data.length);
+	os_alloc_mem(NULL, (UCHAR **)&Buf, wrq->u.data.length);
 	Status = copy_from_user(Buf, wrq->u.data.pointer, wrq->u.data.length);
 	pActionFrameRequest = (PBTM_REQUEST_ACTION_FRAME)Buf;
 

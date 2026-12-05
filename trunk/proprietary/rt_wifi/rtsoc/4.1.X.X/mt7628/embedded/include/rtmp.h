@@ -4809,6 +4809,8 @@ struct _RTMP_ADAPTER {
 	CHAR DeltaPwrBeforeTempComp;
 	CHAR LastTempCompDeltaPwr;
 #endif /* RTMP_INTERNAL_TX_ALC || RTMP_TEMPERATURE_COMPENSATION */
+	INT32 thermal_temp;
+	BOOLEAN thermal_temp_valid;
 
 
 #ifdef THERMAL_PROTECT_SUPPORT

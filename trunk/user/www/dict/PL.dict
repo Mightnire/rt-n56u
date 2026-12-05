@@ -1303,3 +1303,6 @@ IPConnection_x_DNSRedirect_itemname=Wymusić przekierowanie DNS?
 IPConnection_x_DNSRedirect_itemdesc=Przekierowuje wszystkie wychodzące zapytania DNS IPv4 z sieci LAN (port TCP/UDP 53 poza podsieć LAN) do routera.
 IPConnection_x_DNSRedirectBypass_itemname=Wyjątki IP przekierowania DNS:
 IPConnection_x_DNSRedirectBypass_itemdesc=Źródłowe adresy IPv4 lub podsieci CIDR uprawnione do bezpośrednich zapytań DNS (oddzielone przecinkiem lub spacją).
+SI_Temp=Temp. układu:
+menu5_8_3=Temperatura układu
+HSTOCK_TEMP=Temp (°C)

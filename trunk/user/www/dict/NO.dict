@@ -1301,3 +1301,6 @@ IPConnection_x_DNSRedirect_itemname=Tving DNS-viderekobling?
 IPConnection_x_DNSRedirect_itemdesc=Viderekobler alle utgående LAN IPv4 DNS-forespørsler (TCP/UDP-port 53 utenfor LAN-subnettet) til ruteren.
 IPConnection_x_DNSRedirectBypass_itemname=Unntaks-IP-er for DNS-viderekobling:
 IPConnection_x_DNSRedirectBypass_itemdesc=Kilde-IPv4-adresser eller CIDR-subnett som har lov til å spørre ekstern DNS direkte (adskilt med komma eller mellomrom).
+SI_Temp=Brikketemp.:
+menu5_8_3=Brikketemperatur
+HSTOCK_TEMP=Temp (°C)

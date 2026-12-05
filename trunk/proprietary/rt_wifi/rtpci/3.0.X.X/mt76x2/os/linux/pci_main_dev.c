@@ -392,6 +392,8 @@ static int DEVINIT rt_pci_probe(struct pci_dev *pdev, const struct pci_device_id
 	if (rv)
 		goto err_out_free_netdev;
 
+	wl_temp_proc_init(pAd);
+
 #ifdef CONFIG_STA_SUPPORT
 /*	pAd->StaCfg.OriDevType = net_dev->type; */
 	RTMP_DRIVER_STA_DEV_TYPE_SET(pAd, net_dev->type);
@@ -452,6 +454,8 @@ static VOID DEVEXIT rt_pci_remove(struct pci_dev *pci_dev)
 	VOID *pAd = NULL;
 	ULONG csr_addr = net_dev->base_addr;
 
+
+	wl_temp_proc_exit();
 
 	GET_PAD_FROM_NET_DEV(pAd, net_dev);
 	

@@ -193,6 +193,31 @@ function showSystemInfo(cpu_now,force){
 	$j("#mem_usage tr:nth-child(4) td:first").html('swap: '+bytesToSize(sysinfo.swap.total*1024, 2));
 	$j("#mem_usage tr:nth-child(4) td:last").html('swap used: '+bytesToSize(sysinfo.swap.used*1024, 2));
 
+	if (sysinfo.temp && sysinfo.temp.length > 0) {
+		var tParts = [], tIdx, maxTemp = null;
+		for (tIdx = 0; tIdx < sysinfo.temp.length; tIdx++) {
+			var ti = sysinfo.temp[tIdx];
+			if (ti.val !== null && typeof(ti.val) === 'number') {
+				tParts.push(ti.val + ' \u00b0C');
+				if (maxTemp === null || ti.val > maxTemp)
+					maxTemp = ti.val;
+			} else {
+				tParts.push('--');
+			}
+		}
+		$j("#temp_info").text(tParts.join(' / '));
+		$j("#temp_usage tr:nth-child(1) td:first").text('sensors: ' + sysinfo.temp.length + (maxTemp !== null ? (' (max: ' + maxTemp + ' \u00b0C)') : ''));
+		for (tIdx = 0; tIdx < 3; tIdx++) {
+			var $trow = $j("#temp_usage tr:nth-child(" + (tIdx + 2) + ")");
+			if (tIdx < sysinfo.temp.length) {
+				$trow.find("td:first").text(sysinfo.temp[tIdx].name + ': ' + sysinfo.temp[tIdx].raw);
+				$trow.show();
+			} else {
+				$trow.hide();
+			}
+		}
+	}
+
 	if(parseInt(sysinfo.wifi2.state) > 0)
 		$j('#wifi2_b').addClass('btn-info');
 	else
@@ -216,7 +241,7 @@ function showSystemInfo(cpu_now,force){
 	setLogStamp(sysinfo.logmt);
 
 	if(force && typeof(parent.getSystemJsonData) === 'function')
-		getSystemJsonData(cpu_now, sysinfo.ram);
+		getSystemJsonData(cpu_now, sysinfo.ram, sysinfo.temp);
 }
 
 var menu_code="", menu1_code="", menu2_code="", tab_code="", footer_code;
@@ -268,9 +293,12 @@ function show_banner(L3){
 	bc += '<div class="container-fluid" style="padding-left: 0px; margin-left: -6px;">\n';
 	bc += '<div class="row-fluid">\n';
 
+	var hasTemp = (typeof(sysinfo) === 'object' && sysinfo.temp && sysinfo.temp.length > 0);
+	var bannerWellHeight = hasTemp ? '135px' : '109px';
+
 	// block system info
 	bc += '<div class="span6">\n';
-	bc += '<div class="well" style="margin-bottom: 0px; height: 109px; padding: 7px 6px 6px 6px;">\n';
+	bc += '<div class="well" style="margin-bottom: 0px; height: ' + bannerWellHeight + '; padding: 7px 6px 6px 6px;">\n';
 	bc += '<div class="row-fluid">\n';
 
 	bc += '<div id="main_info">\n';
@@ -287,6 +315,12 @@ function show_banner(L3){
 	bc += '    <td><a class="adv_info" href="javascript:void(0)" onclick="click_info_mem();"><#SI_FreeMem#></a></td>\n';
 	bc += '    <td><span id="mem_info"> -- MB / -- MB </span></td>\n';
 	bc += '  </tr>\n';
+	if (hasTemp) {
+		bc += '  <tr>\n';
+		bc += '    <td><a class="adv_info" href="javascript:void(0)" onclick="click_info_temp();"><#SI_Temp#></a></td>\n';
+		bc += '    <td><span id="temp_info"> -- </span></td>\n';
+		bc += '  </tr>\n';
+	}
 	bc += '  <tr>\n';
 	bc += '    <td><#SI_Uptime#></td>\n';
 	bc += '    <td><span id="uptime_info">&nbsp;</span></td>\n';
@@ -336,13 +370,31 @@ function show_banner(L3){
 	bc += '</table>\n';
 	bc += '</div>\n';
 
+	bc += '<div id="temp_usage" style="display: none;">\n';
+	bc += '<table class="table table-condensed" width="100%" style="margin-bottom: 0px;">\n';
+	bc += '  <tr>\n';
+	bc += '    <td width="70%" style="text-align:left; border: 0 none;"></td>\n';
+	bc += '    <td style="border: 0 none; text-align:right;"><a class="label" href="javascript:void(0)" onclick="hide_adv_info();">hide</a></td>\n';
+	bc += '  </tr>\n';
+	bc += '  <tr>\n';
+	bc += '    <td colspan="2" style="height: 20px;"></td>\n';
+	bc += '  </tr>\n';
+	bc += '  <tr>\n';
+	bc += '    <td colspan="2"></td>\n';
+	bc += '  </tr>\n';
+	bc += '  <tr>\n';
+	bc += '    <td colspan="2"></td>\n';
+	bc += '  </tr>\n';
+	bc += '</table>\n';
+	bc += '</div>\n';
+
 	bc += '</div>\n';
 	bc += '</div>\n';
 	bc += '</div>\n';
 
 	// block firmware version
 	bc += '<div class="span6">\n';
-	bc += '<div class="well" style="margin-bottom: 0px; height: 109px; padding: 5px 6px 8px 6px;">\n';
+	bc += '<div class="well" style="position: relative; margin-bottom: 0px; height: ' + bannerWellHeight + '; padding: 5px 6px 8px 6px;">\n';
 	bc += '<div class="row-fluid">\n';
 	bc += '<table class="table table-condensed" style="margin-bottom: 0px">\n';
 	bc += '  <tr>\n';
@@ -357,11 +409,21 @@ function show_banner(L3){
 	bc += '    <td><#General_x_FirmwareVersion_itemname#></td>\n';
 	bc += '    <td><a href="/Advanced_FirmwareUpgrade_Content.asp"><span id="firmver" class="time"></span></a></td>\n';
 	bc += '  </tr>\n';
-	bc += '  <tr>\n';
-	bc += '    <td><button type="button" id="commit_btn" class="btn btn-mini" style="width: 114px; height: 21px; outline:0; '+enabledBtnCommit+'" onclick="commit();"><i class="icon icon-fire"></i>&nbsp;<#CTL_Commit#></button></td>\n';
-	bc += '    <td><button type="button" id="logout_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#t1Logout#>" onclick="logout();"><i class="icon icon-user"></i></button> <button type="button" id="reboto_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#BTN_REBOOT#>" onclick="reboot();"><i class="icon icon-repeat"></i></button> <button type="button" id="shutdown_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#BTN_SHUTDOWN#>" onclick="shutdown();"><i class="icon icon-off"></i></button></td>\n';
-	bc += '  </tr>\n';
-	bc += '</table>\n';
+	var btnRowHtml = '  <tr>\n';
+	btnRowHtml += '    <td width="50%"><button type="button" id="commit_btn" class="btn btn-mini" style="width: 114px; height: 21px; outline:0; '+enabledBtnCommit+'" onclick="commit();"><i class="icon icon-fire"></i>&nbsp;<#CTL_Commit#></button></td>\n';
+	btnRowHtml += '    <td style="min-width: 115px;"><button type="button" id="logout_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#t1Logout#>" onclick="logout();"><i class="icon icon-user"></i></button> <button type="button" id="reboto_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#BTN_REBOOT#>" onclick="reboot();"><i class="icon icon-repeat"></i></button> <button type="button" id="shutdown_btn" class="btn btn-mini" style="height: 21px; outline:0;" title="<#BTN_SHUTDOWN#>" onclick="shutdown();"><i class="icon icon-off"></i></button></td>\n';
+	btnRowHtml += '  </tr>\n';
+	if (!hasTemp) {
+		bc += btnRowHtml;
+		bc += '</table>\n';
+	} else {
+		bc += '</table>\n';
+		bc += '<div style="position: absolute; left: 6px; right: 6px; bottom: 8px;">\n';
+		bc += '<table class="table table-condensed" style="margin-bottom: 0px">\n';
+		bc += btnRowHtml;
+		bc += '</table>\n';
+		bc += '</div>\n';
+	}
 	bc += '</div>\n';
 	bc += '</div>\n';
 	bc += '</div>\n';
@@ -633,6 +695,10 @@ function show_top_status(){
 		$j("#main_info").hide();
 		$j("#mem_usage").show();
 	});
+	$j("#temp_info").click(function(){
+		$j("#main_info").hide();
+		$j("#temp_usage").show();
+	});
 
 	id_system_info = setTimeout('get_system_info()', 2000);
 	showSystemInfo({busy: 0, user: 0, nice: 0, system: 0, idle: 0, iowait: 0, irq: 0, sirq: 0}, 0);
@@ -748,10 +814,15 @@ function click_info_mem(){
 	location.href="/Advanced_System_Info.asp#MEM";
 }
 
+function click_info_temp(){
+	location.href="/Advanced_System_Info.asp#TEMP";
+}
+
 function hide_adv_info(){
 	var $j = jQuery.noConflict();
 	$j("#cpu_usage").hide();
 	$j("#mem_usage").hide();
+	$j("#temp_usage").hide();
 	$j("#main_info").show();
 }
 

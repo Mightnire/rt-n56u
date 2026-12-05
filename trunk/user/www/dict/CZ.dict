@@ -1303,3 +1303,6 @@ IPConnection_x_DNSRedirect_itemname=Vynutit přesměrování DNS?
 IPConnection_x_DNSRedirect_itemdesc=Přesměruje všechny odchozí IPv4 DNS dotazy ze sítě LAN (TCP/UDP port 53 mimo podsíť LAN) na směrovač.
 IPConnection_x_DNSRedirectBypass_itemname=Výjimky přesměrování DNS (IP):
 IPConnection_x_DNSRedirectBypass_itemdesc=Zdrojové IPv4 adresy nebo CIDR podsítě s povolením přímých externích DNS dotazů (oddělené čárkou nebo mezerou).
+SI_Temp=Teplota čipu:
+menu5_8_3=Teplota čipu
+HSTOCK_TEMP=Teplota (°C)

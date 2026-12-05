@@ -3201,6 +3201,84 @@ void get_wifidata(struct wifi_stats *st, int is_5ghz)
 }
 
 
+#define MAX_TEMP_SENSORS 8
+
+struct temp_sensor_item {
+	const char *name;
+	int valid;
+	int val;
+	char raw[96];
+};
+
+struct temp_sensor_def {
+	const char *name;
+	const char *path;
+};
+
+static int get_tempdata(struct temp_sensor_item *items, int max_items)
+{
+	static const struct temp_sensor_def defs[] = {
+		{ "mt7620",      "/proc/mt7620_temp" },
+		{ "mt7628",      "/proc/mt7628_temp" },
+		{ "mt7603",      "/proc/mt7603_temp" },
+		{ "mt7610",      "/proc/mt7610_temp" },
+		{ "mt76x2",      "/proc/mt76x2_temp" },
+		{ "mt7615_ra0",  "/proc/mt7615_ra0_temp" },
+		{ "mt7615_rai0", "/proc/mt7615_rai0_temp" },
+	};
+	int i, count = 0;
+
+	for (i = 0; i < (int)(sizeof(defs) / sizeof(defs[0])) && count < max_items; i++) {
+		FILE *fp;
+		char buf[128];
+		size_t n;
+		int val = 0;
+
+		fp = fopen(defs[i].path, "r");
+		if (!fp)
+			continue;
+
+		memset(buf, 0, sizeof(buf));
+		if (fgets(buf, sizeof(buf), fp) != NULL) {
+			n = strlen(buf);
+			while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r'))
+				buf[--n] = '\0';
+
+			items[count].name = defs[i].name;
+			snprintf(items[count].raw, sizeof(items[count].raw), "%s", buf);
+			if (sscanf(buf, "%d C", &val) == 1) {
+				items[count].valid = 1;
+				items[count].val = val;
+			} else {
+				items[count].valid = 0;
+				items[count].val = 0;
+			}
+			count++;
+		}
+		fclose(fp);
+	}
+
+	return count;
+}
+
+static void write_js_escaped(webs_t wp, const char *s)
+{
+	char out[200];
+	size_t i = 0;
+
+	while (*s && i + 2 < sizeof(out)) {
+		if (*s == '\\' || *s == '"') {
+			out[i++] = '\\';
+			out[i++] = *s;
+		} else if ((unsigned char)*s >= 0x20) {
+			out[i++] = *s;
+		}
+		s++;
+	}
+	out[i] = '\0';
+	websWrite(wp, "%s", out);
+}
+
 #define LOAD_INT(x)	(unsigned)((x) >> 16)
 #define LOAD_FRAC(x)	LOAD_INT(((x) & ((1 << 16) - 1)) * 100)
 
@@ -3211,13 +3289,16 @@ static int ej_system_status_hook(int eid, webs_t wp, int argc, char **argv)
 	struct mem_stats mem;
 	struct wifi_stats wifi2;
 	struct wifi_stats wifi5;
+	struct temp_sensor_item temps[MAX_TEMP_SENSORS];
 	struct stat log;
 	unsigned long updays, uphours, upminutes;
+	int i, temp_cnt;
 
 	get_cpudata(&cpu);
 	get_memdata(&mem);
 	get_wifidata(&wifi2, 0);
 	get_wifidata(&wifi5, 1);
+	temp_cnt = get_tempdata(temps, MAX_TEMP_SENSORS);
 
 	sysinfo(&info);
 	updays = (unsigned long) info.uptime / (unsigned long)(60*60*24);
@@ -3239,7 +3320,7 @@ static int ej_system_status_hook(int eid, webs_t wp, int argc, char **argv)
 			      "idle: 0x%llx, iowait: 0x%llx, irq: 0x%llx, sirq: 0x%llx, total: 0x%llx}, "
 			"wifi2: {state: %d, guest: %d}, "
 			"wifi5: {state: %d, guest: %d}, "
-			"logmt: %ld }",
+			"logmt: %ld, temp: [",
 			LOAD_INT(info.loads[0]), LOAD_FRAC(info.loads[0]),
 			LOAD_INT(info.loads[1]), LOAD_FRAC(info.loads[1]),
 			LOAD_INT(info.loads[2]), LOAD_FRAC(info.loads[2]),
@@ -3251,6 +3332,20 @@ static int ej_system_status_hook(int eid, webs_t wp, int argc, char **argv)
 			wifi5.radio, wifi5.ap_guest,
 			log.st_mtime
 		);
+
+	for (i = 0; i < temp_cnt; i++) {
+		if (i > 0)
+			websWrite(wp, ", ");
+		websWrite(wp, "{ name: \"%s\", val: ", temps[i].name);
+		if (temps[i].valid)
+			websWrite(wp, "%d", temps[i].val);
+		else
+			websWrite(wp, "null");
+		websWrite(wp, ", raw: \"");
+		write_js_escaped(wp, temps[i].raw);
+		websWrite(wp, "\" }");
+	}
+	websWrite(wp, "] }");
 
 	return 0;
 }

@@ -1301,3 +1301,6 @@ IPConnection_x_DNSRedirect_itemname=Pakota DNS-uudelleenohjaus?
 IPConnection_x_DNSRedirect_itemdesc=Ohjaa kaikki LAN-verkon ulospäin suuntautuvat IPv4 DNS-kyselyt (TCP/UDP-portti 53 LAN-aliverkon ulkopuolelle) reitittimelle.
 IPConnection_x_DNSRedirectBypass_itemname=DNS-uudelleenohjauksen poikkeus-IP:t:
 IPConnection_x_DNSRedirectBypass_itemdesc=Lähde-IPv4-osoitteet tai CIDR-aliverkot, jotka saavat tehdä suoria ulkoisia DNS-kyselyitä (pilkulla tai välilyönnillä erotettuna).
+SI_Temp=Piirin lämpö:
+menu5_8_3=Piirin lämpötila
+HSTOCK_TEMP=Lämpö (°C)

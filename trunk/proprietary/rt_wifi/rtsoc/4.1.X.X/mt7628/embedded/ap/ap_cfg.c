@@ -248,6 +248,7 @@ INT Show_StaCount_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_StaSecurityInfo_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_DriverInfo_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_RAInfo_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 
 #ifdef RTMP_MAC_PCI
@@ -1142,6 +1143,7 @@ static struct {
 	{"bainfo",				Show_BaTable_Proc},
 #endif /* DOT11_N_SUPPORT */
 	{"stat",				Show_Sat_Proc},
+	{"temp",				Show_Temp_Proc},
 #ifdef RTMP_MAC_PCI
 #ifdef DBG_DIAGNOSE
 	{"diag",				Show_Diag_Proc},
@@ -7664,6 +7666,23 @@ done:
 }
 #endif /* DBG_DIAGNOSE */
 #endif /* RTMP_MAC_PCI */
+
+
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
+{
+	INT32 temp;
+
+	if (RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		printk("MT7628 Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
+
+	temp = MtAsicGetThemalSensor(pAd, 0);
+	pAd->thermal_temp = temp;
+	pAd->thermal_temp_valid = TRUE;
+	printk("MT7628 Temperature: %d C\n", temp);
+	return TRUE;
+}
 
 
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)

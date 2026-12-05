@@ -1301,3 +1301,6 @@ IPConnection_x_DNSRedirect_itemname=Tvinga DNS-omdirigering?
 IPConnection_x_DNSRedirect_itemdesc=Omdirigerar alla utgående LAN IPv4 DNS-förfrågningar (TCP/UDP-port 53 utanför LAN-subnätet) till routern.
 IPConnection_x_DNSRedirectBypass_itemname=Undantags-IP för DNS-omdirigering:
 IPConnection_x_DNSRedirectBypass_itemdesc=Käll-IPv4-adresser eller CIDR-subnät som tillåts fråga extern DNS direkt (komma- eller mellanslagsseparerade).
+SI_Temp=Chiptemp.:
+menu5_8_3=Chiptemperatur
+HSTOCK_TEMP=Temp (°C)

@@ -29,6 +29,7 @@
 #include <linux/kernel.h>
 #include <linux/types.h>
 #include <linux/proc_fs.h>
+#include <linux/jiffies.h>
 #include <asm/uaccess.h>
 
 #include "rt_config.h"
@@ -59,6 +60,125 @@ int wl_proc_exit(void);
 #ifndef PROCREG_DIR
 #define PROCREG_DIR             "rt2880"
 #endif /* PROCREG_DIR */
+
+#ifdef CONFIG_PROC_FS
+#define MAX_WL_TEMP_DEVS 8
+#define WL_TEMP_CACHE_MS 5000
+
+struct wl_temp_entry {
+	void *pAd;
+	struct proc_dir_entry *entry;
+	char name[32];
+	unsigned long last_sample;
+	UINT32 cached_temp;
+	int cached_valid;
+};
+
+static struct wl_temp_entry wl_temp_devs[MAX_WL_TEMP_DEVS];
+
+static int wl_temp_proc_read(char *page, char **start, off_t off, int count,
+                             int *eof, void *data)
+{
+	struct wl_temp_entry *slot = (struct wl_temp_entry *)data;
+	RTMP_ADAPTER *pAd = slot ? (RTMP_ADAPTER *)slot->pAd : NULL;
+	UINT32 temperature = 0;
+	int len = 0;
+
+	if (off > 0) {
+		*eof = 1;
+		return 0;
+	}
+
+	if (!pAd ||
+	    !RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_MCU_SEND_IN_BAND_CMD) ||
+	    RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF) ||
+	    (VIRTUAL_IF_NUM(pAd) == 0)) {
+		if (slot)
+			slot->cached_valid = 0;
+		len = snprintf(page, count, "N/A (radio off)\n");
+	} else {
+		if (slot->cached_valid &&
+		    time_before(jiffies, slot->last_sample + msecs_to_jiffies(WL_TEMP_CACHE_MS))) {
+			temperature = slot->cached_temp;
+		} else {
+			RTMP_GET_TEMPERATURE(pAd, &temperature);
+			slot->cached_temp = temperature;
+			slot->last_sample = jiffies;
+			slot->cached_valid = 1;
+		}
+		len = snprintf(page, count, "%d C\n", (INT32)temperature);
+	}
+
+	*eof = 1;
+	return len;
+}
+
+int wl_temp_proc_init(void *pAd_ptr, const char *ifname)
+{
+	int i;
+	int free_idx = -1;
+	struct wl_temp_entry *slot;
+
+	if (!pAd_ptr || !ifname || !ifname[0])
+		return 0;
+
+	for (i = 0; i < MAX_WL_TEMP_DEVS; i++) {
+		if (wl_temp_devs[i].pAd == pAd_ptr)
+			return 0;
+		if (wl_temp_devs[i].pAd == NULL && free_idx < 0)
+			free_idx = i;
+	}
+
+	if (free_idx < 0)
+		return 0;
+
+	slot = &wl_temp_devs[free_idx];
+	slot->cached_valid = 0;
+	slot->cached_temp = 0;
+	slot->last_sample = 0;
+	snprintf(slot->name, sizeof(slot->name), "mt7615_%s_temp", ifname);
+	slot->entry = create_proc_entry(slot->name, 0444, NULL);
+	if (slot->entry) {
+		slot->pAd = pAd_ptr;
+		slot->entry->data = slot;
+		slot->entry->read_proc = wl_temp_proc_read;
+	} else {
+		slot->name[0] = '\0';
+	}
+	return 0;
+}
+
+void wl_temp_proc_exit(void *pAd_ptr)
+{
+	int i;
+
+	if (!pAd_ptr)
+		return;
+
+	for (i = 0; i < MAX_WL_TEMP_DEVS; i++) {
+		if (wl_temp_devs[i].pAd == pAd_ptr) {
+			if (wl_temp_devs[i].entry)
+				remove_proc_entry(wl_temp_devs[i].name, NULL);
+			wl_temp_devs[i].pAd = NULL;
+			wl_temp_devs[i].entry = NULL;
+			wl_temp_devs[i].name[0] = '\0';
+			wl_temp_devs[i].cached_valid = 0;
+			wl_temp_devs[i].cached_temp = 0;
+			wl_temp_devs[i].last_sample = 0;
+			break;
+		}
+	}
+}
+#else
+int wl_temp_proc_init(void *pAd_ptr, const char *ifname)
+{
+	return 0;
+}
+
+void wl_temp_proc_exit(void *pAd_ptr)
+{
+}
+#endif /* CONFIG_PROC_FS */
 
 #if defined(CONFIG_PROC_FS) && defined(VIDEO_TURBINE_SUPPORT)
 extern struct proc_dir_entry *procRegDir;

@@ -63,6 +63,58 @@ int wl_proc_exit(void);
 #ifdef CONFIG_PROC_FS
 extern struct proc_dir_entry *procRegDir;
 
+static struct proc_dir_entry *entry_wl_temp = NULL;
+static const char *wl_temp_proc_name = NULL;
+
+static int wl_temp_proc_read(char *page, char **start, off_t off, int count,
+                             int *eof, void *data)
+{
+	RTMP_ADAPTER *pAd = (RTMP_ADAPTER *)data;
+	int len = 0;
+
+	if (off > 0) {
+		*eof = 1;
+		return 0;
+	}
+
+	if (!pAd || RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		len = snprintf(page, count, "N/A (radio off)\n");
+	} else if (!pAd->thermal_temp_valid) {
+		len = snprintf(page, count, "N/A (initializing)\n");
+	} else {
+		len = snprintf(page, count, "%d C\n", (int)pAd->thermal_temp);
+	}
+
+	*eof = 1;
+	return len;
+}
+
+int wl_temp_proc_init(void *pAd_ptr)
+{
+	RTMP_ADAPTER *pAd = (RTMP_ADAPTER *)pAd_ptr;
+	const char *name = "mt7628_temp";
+
+	if (!pAd || entry_wl_temp)
+		return 0;
+
+	entry_wl_temp = create_proc_entry(name, 0444, NULL);
+	if (entry_wl_temp) {
+		wl_temp_proc_name = name;
+		entry_wl_temp->data = pAd_ptr;
+		entry_wl_temp->read_proc = wl_temp_proc_read;
+	}
+	return 0;
+}
+
+void wl_temp_proc_exit(void)
+{
+	if (entry_wl_temp && wl_temp_proc_name) {
+		remove_proc_entry(wl_temp_proc_name, NULL);
+		entry_wl_temp = NULL;
+		wl_temp_proc_name = NULL;
+	}
+}
+
 #ifdef VIDEO_TURBINE_SUPPORT
 extern BOOLEAN UpdateFromGlobal;
 AP_VIDEO_STRUCT GLOBAL_AP_VIDEO_CONFIG;
@@ -534,6 +586,15 @@ int wl_proc_exit(void)
 {
 
 	return 0;
+}
+
+int wl_temp_proc_init(void *pAd_ptr)
+{
+	return 0;
+}
+
+void wl_temp_proc_exit(void)
+{
 }
 #endif /* CONFIG_PROC_FS */
 

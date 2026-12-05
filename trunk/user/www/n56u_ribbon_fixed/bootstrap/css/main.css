@@ -24,11 +24,11 @@ body.body_iframe{
     cursor: pointer;
 }
 
-#cpu_info, #mem_info, .adv_info {
+#cpu_info, #mem_info, #temp_info, .adv_info {
     text-decoration: none;
     border-bottom: 1px dotted #005580;
 }
-#cpu_info:hover, #mem_info:hover, .adv_info:hover {
+#cpu_info:hover, #mem_info:hover, #temp_info:hover, .adv_info:hover {
     cursor: pointer;
     text-decoration: none;
 }

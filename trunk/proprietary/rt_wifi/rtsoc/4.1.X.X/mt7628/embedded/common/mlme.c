@@ -1947,8 +1947,13 @@ VOID MlmePeriodicExec(IN PRTMP_ADAPTER pAd, IN PCmdQElmt CMDQelmt)
 		{
 			if ((pAd->Mlme.OneSecPeriodicRound % 10) == 0)
 			{
+#ifdef MT7628
+				if (IS_MT7628(pAd) && !RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_BSS_SCAN_IN_PROGRESS))
 				{
+					pAd->thermal_temp = MtAsicGetThemalSensor(pAd, 0);
+					pAd->thermal_temp_valid = TRUE;
 				}
+#endif
 			}
 		}
 

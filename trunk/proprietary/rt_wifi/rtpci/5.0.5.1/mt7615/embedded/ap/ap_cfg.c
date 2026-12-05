@@ -471,6 +471,7 @@ INT Show_Eap_Stats_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 
 INT Show_StaCount_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 static INT show_apcfg_info(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
 
 INT Show_RAInfo_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
@@ -2262,6 +2263,7 @@ static struct {
 	{"channelset",				Show_ChannelSet_Proc},
 #endif /* DOT11_N_SUPPORT */
 	{"stat",				Show_Sat_Proc},
+	{"temp",				Show_Temp_Proc},
 #ifdef RTMP_MAC_PCI
 #ifdef DBG_DIAGNOSE
 	{"diag",				Show_Diag_Proc},
@@ -10832,6 +10834,23 @@ done:
 }
 #endif /* DBG_DIAGNOSE */
 #endif /* RTMP_MAC_PCI */
+
+
+INT Show_Temp_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
+{
+	UINT32 temperature = 0;
+
+	if (!RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_MCU_SEND_IN_BAND_CMD) ||
+	    RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF) ||
+	    (VIRTUAL_IF_NUM(pAd) == 0)) {
+		printk("MT7615 Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
+
+	RTMP_GET_TEMPERATURE(pAd, &temperature);
+	printk("MT7615 Temperature: %d C\n", (INT32)temperature);
+	return TRUE;
+}
 
 
 INT Show_Sat_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)

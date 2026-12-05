@@ -1,4 +1,16 @@
 ## [2026-11-29]
+### Added
+- **WiFi & SoC Temperature Readout (`mt76x2` / `mt7610` / `mt76x3` / `mt7628` / `mt7615`)**: Expose real-time chip temperature sensors without requiring `CONFIG_RT_DEBUG`:
+  - `3.0.X.X/mt76x2` (PR2000 MT7620 / BW050-A MT7620 / MI-R3G MT7612E) & `mt7610` (BW050-A MT7610E): `/proc/mt7620_temp`, `/proc/mt76x2_temp`, `/proc/mt7610_temp`, and `iwpriv <iface> show temp`;
+  - `4.1.X.X/mt76x3` (MI-R3G MT7603E): `/proc/mt7603_temp` backed by 10s scan-guarded `MtAsicGetThemalSensor()` cache in `RTMP_ADAPTER` (`thermal_temp`) and `iwpriv ra0 show temp` via `printk` (`rtmp.h`, `mlme.c`, `cmm_info.c`, `ap_cfg.c`, `rt_proc.c`, `pci_main_dev.c`);
+  - `rtsoc/4.1.X.X/mt7628` (TCL-T1 MT7628): `/proc/mt7628_temp` backed by 10s scan-guarded `MtAsicGetThemalSensor()` cache in `RTMP_ADAPTER` (`thermal_temp`) and `iwpriv ra0 show temp` via `printk` (`rtmp.h`, `mlme.c`, `ap_cfg.c`, `rt_proc.c`, `rbus_main_dev.c`);
+  - `5.0.5.1/mt7615` & `4.4.2.1/mt7615` (MI-R3P / MAC2600R dual MT7615E): multi-instance `/proc/mt7615_<ifname>_temp` (`mt7615_ra0_temp`, `mt7615_rai0_temp`) via `RTMP_GET_TEMPERATURE()` with MCU/radio-off guards and `iwpriv <iface> show temp` (`Show_Temp_Proc`, `rt_linux.h`, `rt_proc.c`, `pci_main_dev.c`, `ap_cfg.c`).
+  - **WebUI Temperature Monitor & 5s MT7615 Cache**: Expose detected `/proc/mt*_temp` sensors via `ej_system_status_hook()` (`user/httpd/web_ex.c`), display clickable temperature row above `Uptime` with symmetric `135px` TopBanner cards and raw `/proc` breakdown popover (`state.js`, `bootstrap/css/main.css`), add dynamic `#TEMP` Highcharts curve (`Advanced_System_Info.asp`), translate `SI_Temp` / `menu5_8_3` / `HSTOCK_TEMP` across all 14 language dictionaries, and add 5s `jiffies` throttle caching in `mt7615/os/linux/rt_proc.c` (`5.0.5.1` & `4.4.2.1`).
+
+### Fixed
+- **TCL-T1 Kconfig (`trunk/configs/boards/TCL-T1/kernel-3.4.x.config`)**: Remove duplicate `# CONFIG_RT2880_FLASH_8M is not set` alongside `CONFIG_RT2880_FLASH_8M=y` and add missing `# CONFIG_RT2880_FLASH_16M is not set` placeholder so `silentoldconfig` succeeds non-interactively.
+
+## [2026-11-29]
 ### Fixed
 - **USB Device Parser Skip Condition (`user/libdisk/usb_info.c`)**: Fix always-true `line[0] != 'I' || line[0] != 'E'` check in `get_usb_info()` to `line[0] != 'C' && line[0] != 'T'`, so an inactive USB `C:` configuration no longer skips all subsequent devices in `/proc/bus/usb/devices`.
 - **Shared Storage Account/Folder Safety (`user/libdisk/disk_share.c`)**: Use `calloc` and check `tmp_folder_list[i] == NULL` in `get_folder_list_in_mount_path()` while freeing `list_info` on empty/success paths; guard `new_account != NULL` before `strcmp(new_account, FTP_ANONYMOUS_USER)` in `mod_account()`; free `full_path` on allocation failure in `mod_folder()`.

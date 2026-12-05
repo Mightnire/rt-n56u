@@ -201,6 +201,7 @@ int __init rt2880_module_init(void)
 	rt2880_dev = net_dev;
 	
 	wl_proc_init();
+	wl_temp_proc_init(pAd);
 
 	DBGPRINT(RT_DEBUG_ERROR, ("%s: at CSR addr 0x%lx, IRQ %u. \n", net_dev->name, (ULONG)csr_addr, net_dev->irq));
 
@@ -242,6 +243,8 @@ VOID __exit rt2880_module_exit(void)
 	if (net_dev == NULL)
 		return;
 	
+	wl_temp_proc_exit();
+
 	/* pAd = net_dev->priv; */
 	GET_PAD_FROM_NET_DEV(pAd, net_dev);
 

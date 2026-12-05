@@ -1300,3 +1300,6 @@ IPConnection_x_DNSRedirect_itemname=DNS-Umleitung erzwingen?
 IPConnection_x_DNSRedirect_itemdesc=Leitet alle ausgehenden LAN-IPv4-DNS-Anfragen (TCP/UDP-Port 53 außerhalb des LAN-Subnetzes) an den Router um.
 IPConnection_x_DNSRedirectBypass_itemname=Ausnahme-IPs für DNS-Umleitung:
 IPConnection_x_DNSRedirectBypass_itemdesc=Ausgenommene Quell-IPv4-Adressen oder CIDR-Subnetze für direkte externe DNS-Anfragen (komma- oder leerzeichengetrennt).
+SI_Temp=Chip-Temp.:
+menu5_8_3=Chiptemperatur
+HSTOCK_TEMP=Temp (°C)

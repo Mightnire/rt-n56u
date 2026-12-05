@@ -1812,5 +1812,8 @@ INT os_set_fwdump_path(VOID *pAd, VOID *arg);
 
 #define OS_TRACE __builtin_return_address(0)
 
+int wl_temp_proc_init(void *pAd_ptr, const char *ifname);
+void wl_temp_proc_exit(void *pAd_ptr);
+
 #endif /* __RT_LINUX_H__ */
 

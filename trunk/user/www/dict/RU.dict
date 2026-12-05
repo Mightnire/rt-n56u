@@ -1749,3 +1749,6 @@ IPConnection_x_DNSRedirect_itemname=Принудительное перенап�
 IPConnection_x_DNSRedirect_itemdesc=Перенаправлять все исходящие IPv4 DNS-запросы клиентов LAN (TCP/UDP порт 53 за пределы подсети LAN) на маршрутизатор.
 IPConnection_x_DNSRedirectBypass_itemname=Исключения перенаправления DNS:
 IPConnection_x_DNSRedirectBypass_itemdesc=Список исходных IPv4-адресов или подсетей CIDR, которым разрешены прямые внешние DNS-запросы (через запятую или пробел, напр. 192.168.1.2, 192.168.1.10/32).
+SI_Temp=Темп. чипов:
+menu5_8_3=Температура чипов
+HSTOCK_TEMP=Темп. (°C)

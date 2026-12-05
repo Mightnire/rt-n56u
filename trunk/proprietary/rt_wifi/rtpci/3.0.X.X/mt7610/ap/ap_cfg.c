@@ -339,6 +339,10 @@ INT	Show_DriverInfo_Proc(
 	IN	PRTMP_ADAPTER	pAd, 
 	IN	PSTRING			arg);
 
+INT	Show_Temp_Proc(
+	IN	PRTMP_ADAPTER	pAd, 
+	IN	PSTRING			arg);
+
 #ifdef DOT11_N_SUPPORT
 INT	Show_BaTable_Proc(
 	IN	PRTMP_ADAPTER	pAd, 
@@ -1208,6 +1212,7 @@ static struct {
 	{"stasecinfo", 			Show_StaSecurityInfo_Proc},	
 	{"descinfo",			Show_DescInfo_Proc},
 	{"driverinfo", 			Show_DriverInfo_Proc},
+	{"temp",				Show_Temp_Proc},
 	{"devinfo",			show_devinfo_proc},
 	{"trinfo",				show_trinfo_proc},
 
@@ -5847,6 +5852,29 @@ INT Set_AutoChannelSel_Proc(
 }
 
 #endif /* AP_SCAN_SUPPORT */
+
+INT Show_Temp_Proc(
+	IN	PRTMP_ADAPTER	pAd,
+	IN	PSTRING			arg)
+{
+	if (RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		printk("MT7610 Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
+#ifdef MT76x0
+	if (IS_MT76x0(pAd)) {
+		if (pAd->chipCap.NowTemperature == 0x7FFF)
+			printk("MT7610 Temperature: N/A (waiting first sample)\n");
+		else
+			printk("MT7610 Temperature: %d C (offset=%d)\n",
+			       (int)pAd->chipCap.NowTemperature,
+			       (int)pAd->chipCap.TemperatureOffset);
+	} else
+#endif
+		printk("MT7610 Temperature: N/A\n");
+
+	return TRUE;
+}
 
 INT Show_DriverInfo_Proc(
 	IN	PRTMP_ADAPTER	pAd, 

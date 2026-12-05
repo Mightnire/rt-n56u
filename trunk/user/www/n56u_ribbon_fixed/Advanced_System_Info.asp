@@ -20,8 +20,9 @@
 <script>
 var $j = jQuery.noConflict();
 
-var arrCharts = [ null, null ];
-var arrHashes = ["cpu", "mem"];
+var hasTempChart = (typeof(sysinfo) === 'object' && sysinfo.temp && sysinfo.temp.length > 0);
+var arrCharts = hasTempChart ? [ null, null, null ] : [ null, null ];
+var arrHashes = hasTempChart ? ["cpu", "mem", "temp"] : ["cpu", "mem"];
 
 var cpu_chart = {
     chart: {
@@ -221,6 +222,93 @@ var mem_chart = {
     }]
 };
 
+var temp_chart = {
+    chart: {
+        renderTo: 'temp_chart',
+        zoomType: 'x',
+        spacingRight: 15
+    },
+    title : {
+        text : '<#menu5_8_3#> (\u00b0C)',
+        align: 'left'
+    },
+    xAxis: {
+        type: 'datetime',
+        minRange: 10*1000,
+        title: {
+            text: null
+        },
+        labels: {
+            format: '{value:%H:%M:%S}'
+        }
+    },
+    yAxis: {
+        title: {
+            text: '<#HSTOCK_TEMP#>'
+        },
+        min: 0,
+        max: 100,
+        minRange: 10,
+        opposite: false,
+        startOnTick: false,
+        showFirstLabel: false
+    },
+    plotOptions: {
+        series: {
+            animation: false
+        },
+        spline: {
+            lineWidth: 2
+        }
+    },
+    legend: {
+        enabled: true,
+        verticalAlign: 'top',
+        floating: true,
+        align: 'right'
+    },
+    rangeSelector: {
+        buttons: [{
+            count: 1,
+            type: 'minute',
+            text: '1M'
+        },{
+            count: 5,
+            type: 'minute',
+            text: '5M'
+        },{
+            count: 15,
+            type: 'minute',
+            text: '15M'
+        },{
+            type: 'all',
+            text: 'All'
+        }],
+        inputEnabled: false,
+        selected: 1
+    },
+    tooltip:{
+        xDateFormat: '%H:%M:%S',
+        valueSuffix: ' \u00b0C'
+    },
+    series: []
+};
+
+if (hasTempChart) {
+    for (var ti = 0; ti < sysinfo.temp.length; ti++) {
+        var tInit = (sysinfo.temp[ti].val !== null && typeof(sysinfo.temp[ti].val) === 'number') ? sysinfo.temp[ti].val : null;
+        var tData = (prepare_temp_array_chart)();
+        if (tData.length > 0 && tInit !== null)
+            tData[tData.length - 1][1] = tInit;
+        temp_chart.series.push({
+            type: 'spline',
+            name: sysinfo.temp[ti].name,
+            gapSize: 5,
+            data: tData
+        });
+    }
+}
+
 Highcharts.setOptions({
     global : {
         useUTC : false
@@ -234,13 +322,19 @@ Highcharts.setOptions({
 });
 
 $j(document).ready(function(){
-    $j("#tab_cpu_chart, #tab_mem_chart").click(function(){
+    $j("#tab_cpu_chart, #tab_mem_chart, #tab_temp_chart").click(function(){
         var newHash = $j(this).attr('href').toLowerCase();
         showChart(newHash,0);
         return false;
     });
     arrCharts[0] = new Highcharts.StockChart(cpu_chart);
     arrCharts[1] = new Highcharts.StockChart(mem_chart);
+    if (hasTempChart) {
+        arrCharts[2] = new Highcharts.StockChart(temp_chart);
+    } else {
+        $j("#li_temp_chart").hide();
+        $j("#temp_chart").hide();
+    }
 });
 
 $j(window).bind('hashchange', function(){
@@ -278,9 +372,21 @@ function prepare_array_chart(){
     return data;
 }
 
+function prepare_temp_array_chart(){
+    var data = [], x = (new Date()).getTime(), p = -450, i;
+    x = parseInt(x/1000)*1000;
+    for(i = p; i <= 0; i++)
+        data.push([x+i*2000, null]);
+    return data;
+}
+
 function getHash(){
     var curHash = window.location.hash.toLowerCase();
-    return (curHash != '#cpu' && curHash != '#mem') ? '#cpu' : curHash;
+    if (curHash == '#mem')
+        return '#mem';
+    if (hasTempChart && curHash == '#temp')
+        return '#temp';
+    return '#cpu';
 }
 
 function bytesToMegabytes(bytes, precision){
@@ -289,7 +395,7 @@ function bytesToMegabytes(bytes, precision){
     return parseFloat((bytes / megabyte).toFixed(precision));
 }
 
-function getSystemJsonData(cpu,ram){
+function getSystemJsonData(cpu,ram,temps){
     if(typeof(cpu) !== 'object' || typeof(ram) !== 'object')
         return;
     var x = (new Date()).getTime();
@@ -305,10 +411,19 @@ function getSystemJsonData(cpu,ram){
     arrCharts[1].series[1].addPoint([x, bytesToMegabytes(ram.buffers*1024, 2)], false, false);
     arrCharts[1].series[2].addPoint([x, bytesToMegabytes(ram.cached*1024, 2)], false, false);
 
-    if ($('cpu_chart').style.display == 'none')
-        arrCharts[1].redraw();
-    else
+    if (hasTempChart && arrCharts[2] && temps && temps.length > 0) {
+        for (var i = 0; i < temps.length && i < arrCharts[2].series.length; i++) {
+            var tv = (temps[i].val !== null && typeof(temps[i].val) === 'number') ? parseInt(temps[i].val) : null;
+            arrCharts[2].series[i].addPoint([x, tv], false, false);
+        }
+    }
+
+    if ($('cpu_chart').style.display != 'none')
         arrCharts[0].redraw();
+    else if ($('mem_chart').style.display != 'none')
+        arrCharts[1].redraw();
+    else if (hasTempChart && arrCharts[2])
+        arrCharts[2].redraw();
 }
 </script>
 <style>
@@ -360,6 +475,7 @@ function getSystemJsonData(cpu,ram){
                                         <ul id="tabs" class="nav nav-tabs">
                                             <li><a href="#CPU" id="tab_cpu_chart"><#menu5_8_1#></a></li>
                                             <li><a href="#MEM" id="tab_mem_chart"><#menu5_8_2#></a></li>
+                                            <li id="li_temp_chart"><a href="#TEMP" id="tab_temp_chart"><#menu5_8_3#></a></li>
                                         </ul>
                                     </div>
 
@@ -369,6 +485,7 @@ function getSystemJsonData(cpu,ram){
                                                 <td width="100%" align="center" style="text-align: center">
                                                     <div id="cpu_chart" style="width: 670px; padding-left: 5px;"></div>
                                                     <div id="mem_chart" style="width: 670px; padding-left: 5px;"></div>
+                                                    <div id="temp_chart" style="width: 670px; padding-left: 5px;"></div>
                                                 </td>
                                             </tr>
                                         </table>

@@ -6631,9 +6631,14 @@ INT show_wtbl_proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
 INT show_temp_proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
 {
 	INT32 temp;
+	if (RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		printk("MT7603 Temperature: N/A (radio off)\n");
+		return TRUE;
+	}
 	temp = MtAsicGetThemalSensor(pAd, 0);
-	
-	DBGPRINT(RT_DEBUG_OFF, ("Temperture: %d\n", temp));
+	pAd->thermal_temp = temp;
+	pAd->thermal_temp_valid = TRUE;
+	printk("MT7603 Temperature: %d C\n", temp);
 	return TRUE;
 }
 

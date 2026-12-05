@@ -206,6 +206,8 @@ int __init rt2880_module_init(void)
 	/* due to we didn't have any hook point when do module remove, we use this static as our hook point. */
 	rt2880_dev = net_dev;
 
+	wl_temp_proc_init(pAd);
+
 #ifndef MT7628
 	wl_proc_init();
 #endif
@@ -249,6 +251,8 @@ VOID __exit rt2880_module_exit(void)
 
 	if (pAd != NULL)
 	{
+		wl_temp_proc_exit();
+
 		RtmpPhyNetDevExit(pAd, net_dev);
 		RtmpRaDevCtrlExit(pAd);
 	}

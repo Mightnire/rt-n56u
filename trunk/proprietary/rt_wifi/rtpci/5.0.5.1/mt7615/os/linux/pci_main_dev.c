@@ -368,6 +368,8 @@ static int DEVINIT rt_pci_probe(struct pci_dev *pdev, const struct pci_device_id
 	if (rv)
 		goto err_out_free_netdev;
 
+	wl_temp_proc_init(pAd, net_dev->name);
+
 #ifdef PRE_ASSIGN_MAC_ADDR
 	{
 		UCHAR mac_addr[MAC_ADDR_LEN];
@@ -469,6 +471,8 @@ static VOID DEVEXIT rt_pci_remove(struct pci_dev *pci_dev)
 #ifdef WIFI_DIAG
 			DiagCtrlFree(pAd);
 #endif
+			wl_temp_proc_exit(pAd);
+
 			/* Unregister/Free all allocated net_device. */
 			RtmpPhyNetDevExit(pAd, net_dev);
 			/* Free RTMP_ADAPTER related structures. */

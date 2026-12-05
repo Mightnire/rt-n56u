@@ -1490,6 +1490,7 @@ static struct {
 	{"bainfo",				Show_BaTable_Proc},
 #endif /* DOT11_N_SUPPORT */
 	{"stat",				Show_Sat_Proc},
+	{"temp",				show_temp_proc},
 #ifdef RTMP_MAC_PCI
 #ifdef DBG_DIAGNOSE
 	{"diag",				Show_Diag_Proc},

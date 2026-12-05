@@ -47,6 +47,68 @@ int wl_proc_exit(void);
 #ifdef CONFIG_PROC_FS
 extern struct proc_dir_entry *procRegDir;
 
+static struct proc_dir_entry *entry_wl_temp = NULL;
+
+static int wl_temp_proc_read(char *page, char **start, off_t off, int count,
+                             int *eof, void *data)
+{
+	RTMP_ADAPTER *pAd = (RTMP_ADAPTER *)data;
+	int len = 0;
+
+	if (off > 0) {
+		*eof = 1;
+		return 0;
+	}
+
+	if (!pAd || RTMP_TEST_FLAG(pAd, fRTMP_ADAPTER_RADIO_OFF)) {
+		len = snprintf(page, count, "N/A (radio off)\n");
+	}
+#ifdef MT76x0
+	else if (IS_MT76x0(pAd)) {
+		if (pAd->chipCap.NowTemperature == 0x7FFF)
+			len = snprintf(page, count, "N/A (waiting first sample)\n");
+		else
+			len = snprintf(page, count, "%d C (offset=%d)\n",
+				       (int)pAd->chipCap.NowTemperature,
+				       (int)pAd->chipCap.TemperatureOffset);
+	}
+#endif
+	else {
+		len = snprintf(page, count, "N/A\n");
+	}
+
+	*eof = 1;
+	return len;
+}
+
+int wl_temp_proc_init(void *pAd_ptr)
+{
+	RTMP_ADAPTER *pAd = (RTMP_ADAPTER *)pAd_ptr;
+
+	if (!pAd || entry_wl_temp)
+		return 0;
+
+#ifdef MT76x0
+	if (!IS_MT76x0(pAd))
+		return 0;
+#endif
+
+	entry_wl_temp = create_proc_entry("mt7610_temp", 0444, NULL);
+	if (entry_wl_temp) {
+		entry_wl_temp->data = pAd_ptr;
+		entry_wl_temp->read_proc = wl_temp_proc_read;
+	}
+	return 0;
+}
+
+void wl_temp_proc_exit(void)
+{
+	if (entry_wl_temp) {
+		remove_proc_entry("mt7610_temp", NULL);
+		entry_wl_temp = NULL;
+	}
+}
+
 #ifdef VIDEO_TURBINE_SUPPORT
 extern BOOLEAN UpdateFromGlobal;
 AP_VIDEO_STRUCT GLOBAL_AP_VIDEO_CONFIG;
@@ -518,6 +580,15 @@ int wl_proc_exit(void)
 {
 
 	return 0;
+}
+
+int wl_temp_proc_init(void *pAd_ptr)
+{
+	return 0;
+}
+
+void wl_temp_proc_exit(void)
+{
 }
 #endif /* CONFIG_PROC_FS */
 

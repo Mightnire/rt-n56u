@@ -434,6 +434,7 @@ static int __devinit rt2860_probe(struct pci_dev *pdev, const struct pci_device_
 #endif /* PRE_ASSIGN_MAC_ADDR */
 
 	wl_proc_init();
+	wl_temp_proc_init(pAd);
 
 	DBGPRINT(RT_DEBUG_TRACE, ("<=== rt2860_probe\n"));
 
@@ -470,6 +471,8 @@ static VOID __devexit rt2860_remove_one(struct pci_dev *pci_dev)
 	VOID *pAd = NULL;
 	ULONG csr_addr = net_dev->base_addr;
 
+
+	wl_temp_proc_exit();
 
 	GET_PAD_FROM_NET_DEV(pAd, net_dev);
 	

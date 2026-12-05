@@ -1801,5 +1801,8 @@ struct device *rtmp_get_dev(void *ad);
 #define RA_WEXT 	0
 #define RA_NETLINK  	1
 
+int wl_temp_proc_init(void *pAd_ptr);
+void wl_temp_proc_exit(void);
+
 #endif /* __RT_LINUX_H__ */
 
