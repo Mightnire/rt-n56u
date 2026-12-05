@@ -1,3 +1,10 @@
+## [2026-12-05]
+### Fixed
+- **MI-R3G 5G init abort with a too-high client limit**: mt76x2 (MT7612E) aborts when the MAC table exceeds the available WCID budget (LAST_SPECIFIC_WCID 125 - MAX_MBSSID_NUM 8 - 1 = 116), so CONFIG_RT_MAX_CLIENTS=127 killed 5G during init. Keep it at 108 (8 WCID of headroom) and enable CONFIG_RT_BAND_STEERING; ra0 (2.4G) and rai0 (5G) now both initialize and forward.
+- **MI-R3P / MI-R3P-spi missing SingleSKU_mt7615e-sku.dat**: MT7615 logged an open error and silently fell back to its built-in power table. Ship the standard MT7615 SingleSKU files (11626 bytes, md5 afe76e168760ac8e20d9a4497d19c6ee) in both board directories so vendors/Ralink/Makefile installs them into /etc_ro/Wireless.
+- **MI-R3P-spi GREENAP support**: enable CONFIG_GREENAP_SUPPORT=y to match the MAC2600R reference. Leave CONFIG_WHNAT_SUPPORT unset because it is tristate and the WiFi driver is built as a module.
+### Notes
+- The remaining RtmpOSFileOpen Error 2 messages for iNIC_ap_5G.dat and RT2860_5G.dat are benign: they are optional secondary profiles, while the main iNIC_ap.dat and RT2860AP.dat already carry the correct SSID and PhyMode.
 ## [2026-11-29]
 ### Added
 - **WiFi & SoC Temperature Readout (`mt76x2` / `mt7610` / `mt76x3` / `mt7628` / `mt7615`)**: Expose real-time chip temperature sensors without requiring `CONFIG_RT_DEBUG`:
