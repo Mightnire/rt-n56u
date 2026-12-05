@@ -1,3 +1,6 @@
+## [2026-12-06]
+### Security
+- **CVE-2026-139281 (Critical)**: prevent IPv6 Next Header offset truncation in netfilter conntrack. find_prev_fhdr() in net/ipv6/netfilter/nf_conntrack_reasm.c stored the offset in a u8 local, so an IPv6 extension header chain longer than 255 bytes wrapped the value before it was saved in the fragment queue. Reassembly then rewrote the wrong header byte, allowing conntrack to record a different transport tuple than IPv6 local delivery used and letting firewall rules be bypassed. The working offset is now an int, matching upstream fix 48d522b6. Source-only change; firmware rebuild pending.
 ## [2026-12-05]
 ### Fixed
 - **MI-R3G 5G init abort with a too-high client limit**: mt76x2 (MT7612E) aborts when the MAC table exceeds the available WCID budget (LAST_SPECIFIC_WCID 125 - MAX_MBSSID_NUM 8 - 1 = 116), so CONFIG_RT_MAX_CLIENTS=127 killed 5G during init. Keep it at 108 (8 WCID of headroom) and enable CONFIG_RT_BAND_STEERING; ra0 (2.4G) and rai0 (5G) now both initialize and forward.
