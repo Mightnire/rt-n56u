@@ -1,6 +1,10 @@
 # rt-n56u (Padavan) 路由器固件定制与增强版
 
 > 本项目当前暂停新功能更新，现在的功能已经足够这几个老古董路由器使用……
+>
+> [本项目配套的 transmission web 前端界面](https://github.com/Mightnire/transmission-web)
+> 
+> [本项目配套的 transmission-og 主程序](https://github.com/Mightnire/transmission-og)
 > 
 > 下面的东西都是AI写的，不用在意
 
