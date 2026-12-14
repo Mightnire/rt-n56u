@@ -2,6 +2,12 @@
 
 > 本项目当前暂停新功能更新，现在的功能已经足够这几个老古董路由器使用……
 >
+> 注意到近期披露的 mt_wifi 漏洞，建议各位改用使用开源驱动的 OpenWrt 系统。
+>
+> [https://www.openwall.com/lists/oss-security/2026/12/12/5](https://www.openwall.com/lists/oss-security/2026/12/12/5)
+> 
+> [https://subjective.work/blog/saenguine/en.html](https://subjective.work/blog/saenguine/en.html)
+> 
 > [本项目配套的 transmission web 前端界面](https://github.com/Mightnire/transmission-web)
 > 
 > [本项目配套的 transmission-og 主程序](https://github.com/Mightnire/transmission-og)
